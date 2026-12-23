@@ -1,0 +1,2 @@
+docker run --rm -v /srv/data:/data example/worker:1.4 ls -l /data/incoming
+-rw-r--r-- 1 root root 12 report.csv

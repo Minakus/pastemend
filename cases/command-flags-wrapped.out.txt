@@ -1,0 +1,1 @@
+docker run --rm -it -v /srv/data:/data -e MODE=fast example/worker:1.4 --threads 8 --verbose

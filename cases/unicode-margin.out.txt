@@ -1,0 +1,2 @@
+echo "Türkçe karakterler: ığüşöç"
+echo "日本語 🚀"

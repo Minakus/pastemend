@@ -1,0 +1,2 @@
+  curl -sSL https://api.example.com/v2/projects/demo/releases/latest/asse
+  ts?platform=windows -o release.zip

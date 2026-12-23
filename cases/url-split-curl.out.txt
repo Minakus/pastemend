@@ -1,0 +1,1 @@
+curl -sSL https://api.example.com/v2/projects/demo/releases/latest/assets?platform=windows -o release.zip

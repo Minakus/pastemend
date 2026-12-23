@@ -1,0 +1,4 @@
+$ whoami
+demo
+$ pwd
+/home/demo

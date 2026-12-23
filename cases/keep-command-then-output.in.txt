@@ -1,0 +1,2 @@
+kubectl get pods --all-namespaces -o wide --field-selector=status.phase=Running
+NAMESPACE   NAME   READY

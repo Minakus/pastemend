@@ -1,0 +1,3 @@
+$ cat > a.txt <<EOF
+> hello
+> EOF

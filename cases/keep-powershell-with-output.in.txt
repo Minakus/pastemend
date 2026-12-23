@@ -1,0 +1,5 @@
+PS C:\> Get-Location
+
+Path
+----
+C:\

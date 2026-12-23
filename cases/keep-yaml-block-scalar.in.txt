@@ -1,0 +1,4 @@
+description: |
+  This line is quite long and was broken by the author of the file on
+  purpose, because a block scalar keeps every newline that is written in
+  it, so joining them would change what the program reads from this file.

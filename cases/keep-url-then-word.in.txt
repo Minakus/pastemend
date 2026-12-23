@@ -1,0 +1,2 @@
+Documentation: https://example.com/docs/getting-started/installation/win
+thanks

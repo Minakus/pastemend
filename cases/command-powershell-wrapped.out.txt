@@ -1,0 +1,1 @@
+Get-ChildItem -Path C:\Projects\Demo -Recurse -Filter *.log -File -Force -ErrorAction SilentlyContinue

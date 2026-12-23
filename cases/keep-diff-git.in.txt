@@ -1,0 +1,5 @@
+diff --git a/f b/f
+index 111..222 100644
+@@ -1 +1 @@
+-  old
++  new

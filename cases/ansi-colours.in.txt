@@ -1,0 +1,2 @@
+[32mPASS[0m test/engine.test.js
+[31mFAIL[0m test/cli.test.js

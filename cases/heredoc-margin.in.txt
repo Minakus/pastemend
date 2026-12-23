@@ -1,0 +1,4 @@
+  cat <<EOF > notes.txt
+  first
+    second
+  EOF

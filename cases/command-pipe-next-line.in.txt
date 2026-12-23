@@ -1,0 +1,2 @@
+kubectl get pods --all-namespaces -o json --field-selector=status.phase=Failed
+| jq '.items[].metadata.name'

@@ -1,0 +1,2 @@
+PS C:\Users\demo> cd project
+PS C:\Users\demo\project> git status

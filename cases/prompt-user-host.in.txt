@@ -1,0 +1,2 @@
+demo@box:~/src$ make
+demo@box:~/src$ make install

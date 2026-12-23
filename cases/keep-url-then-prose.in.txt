@@ -1,0 +1,2 @@
+Read this first https://example.com/docs/getting-started/installation/win
+and/or ask a colleague.

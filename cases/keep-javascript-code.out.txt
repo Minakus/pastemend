@@ -1,0 +1,3 @@
+const items = list
+  .filter(Boolean)
+  .map((x) => x.id);

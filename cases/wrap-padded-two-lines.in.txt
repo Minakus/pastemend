@@ -1,0 +1,2 @@
+The server could not be reached because the proxy settings were not   
+applied to the new shell session.                                     

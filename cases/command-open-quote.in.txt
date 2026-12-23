@@ -1,0 +1,2 @@
+  curl -X POST https://api.example.com/v1/items -H "Authorization: Bearer
+  EXAMPLE_TOKEN" -d @item.json

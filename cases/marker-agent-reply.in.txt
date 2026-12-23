@@ -1,0 +1,4 @@
+⏺ Run these two commands:
+
+  cargo build --release
+  cargo test

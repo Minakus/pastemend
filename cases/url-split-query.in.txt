@@ -1,0 +1,2 @@
+https://example.com/search?q=terminal+copy+paste&sort=updated&order=de
+sc&page=2

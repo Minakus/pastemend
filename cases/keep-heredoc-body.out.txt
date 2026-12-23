@@ -1,0 +1,4 @@
+cat <<EOF
+  keep these two spaces
+$ not a prompt
+EOF
