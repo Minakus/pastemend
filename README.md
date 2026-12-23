@@ -1,14 +1,14 @@
 # pastemend
 
-Fix text copied from a terminal: no stray indents, no padding, no URLs or commands cut in two.
+Clean up text copied from a terminal: stray margins, padding, frames, prompts and line numbers go away. It joins a broken line only when that is certain, which is rare; otherwise it shows you the break and asks.
 
-![A curl command split by the screen width is pasted, the damage is highlighted, and the repaired command appears with a reason for every change](docs/demo.gif)
+![A docker command with a margin, padding and a line break is pasted. Margin and padding are highlighted and removed, the unclear line break is shown as a question, and a click on Join with a space completes the command](docs/demo.gif)
 
 ```
 node bin/pastemend.js --clipboard
 ```
 
-Copy something broken, run that, paste it repaired. No dependencies, nothing to install besides Node 18+. Or open `index.html` in a browser (no server, no network) and paste there to see every change and why it was made.
+Copy something broken, run that, paste it clean. No dependencies, nothing to install besides Node 18+. Or open `index.html` in a browser (no server, no network) and paste there to see every change and why it was made.
 
 ## Why
 
@@ -44,11 +44,11 @@ curl -sSL https://api.example.com/v2/demo/releases/latest/assets?platform=window
 | Left margin | every line shares it, or a command selection starts at the first word |
 | Trailing padding | always, except Markdown's two-space line break |
 | Frame `│ … │` | every line has it, and it is not a table or a tree |
-| Line numbers (`12→`, `12 │`, `cat -n`) | they are consecutive on every line |
-| Prompts `$`, `PS C:\>`, `>>`, `C:\>`, `user@host:~$` | the block is commands only, no output |
-| URL cut in two | the first half fills the widest line and the rest looks like URL |
-| Wrapped command | the next line starts with a flag, `&&` or `\|`, closes an open quote, or the screen padding shows it could not fit |
-| Wrapped prose | a run of full lines that read as one sentence |
+| Line numbers (`12→`, `12 │`, `cat -n`) | they are consecutive on every line and it is a code listing or starts at 1 like `cat -n`; an ID column stays |
+| Prompts `$`, `PS C:\>`, `>>`, `C:\>`, `user@host:~$` | the block is commands only, no output, and at least one is a command pastemend knows |
+| URL cut in two | the rest can only be a query: `sc&page=2`, or `ts?platform=windows -o file` inside a command |
+| Command cut in two | the next line starts with `&&`, `\|\|` or a pipe into a known command |
+| Wrapped prose | three or more lines of uneven length that read as one sentence |
 | Colour codes, CRLF, the `⏺` bullet of agent replies | always (the bullet: first line only) |
 
 ## Windows
@@ -61,6 +61,19 @@ Windows PowerShell 5.1 damages non-ASCII characters in **pipes** to any program.
 $OutputEncoding = [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 ```
 
+## Broken commands: it asks more than it repairs
+
+A long command followed by a separate one looks the same as one command cut in two. So does a cut inside a word and a cut at a space. Guessing there can turn `git clone URL` and `DEBUG=1 npm start` into one wrong command, so pastemend does not guess. It leaves both lines and says that they may belong together. The page has a button for each way to join them; the command line lists them with `--explain`.
+
+Measured with a model of a screen 60 to 120 columns wide, 25 ordinary commands, with and without a margin (`node test/screen.js`):
+
+| Screen | Repaired | Asked | Not mentioned | Wrong command |
+|---|---|---|---|---|
+| Wrapped at spaces | 27 of 2,883 (1%) | 87% | 12% | 0 |
+| Cut at the last column | 106 of 2,883 (4%) | 85% | 11% | 0 |
+
+Padding the lines with spaces changes nothing in these numbers. The commands were written for the test; they are not a sample of real use. The tests hold the last column at zero, also with headings, longer lines and separate commands around the broken one. If your terminal cuts long commands, expect to press a button, not to find them repaired.
+
 ## It would rather do nothing
 
 A cleaner that changes the meaning of your text is worse than none. So:
@@ -68,22 +81,23 @@ A cleaner that changes the meaning of your text is worse than none. So:
 - A diff only loses colour codes and CR.
 - Lines are never joined when the text contains a heredoc, a here-string, a code fence or a YAML block scalar.
 - If running the rules a second time would change the result again, the text is returned untouched.
-- [`cases/`](cases/) holds 101 input and expected-output pairs; 60 of them say "leave this alone".
+- [`cases/`](cases/) holds 160 input and expected-output pairs; 108 of them say "leave this alone" and 15 say "ask".
 
 ## Limits
 
 - The clean text is a guess about what the screen did. Read it before you run it.
-- A wrapped command whose next line is a plain argument (no flag, no quote) stays on two lines.
-- Two lines of wrapped prose stay as they are unless the screen padded them.
+- Most wrapped commands are pointed out, not repaired (see the table above).
+- Wrapped prose stays as it is when it has fewer than three lines or when its lines are nearly equal in length.
 - A margin you meant to keep (a fragment cut out of an indented YAML or Python file) can be removed. Relative indentation is kept.
-- A long command with a quoted argument that spans exactly two lines is treated as wrapped, even if you typed the line break.
+- A `cmd` prompt goes away only before a command pastemend knows, because `C:\dir>name` can also be a program writing to a file.
+- Line numbers stay when nothing shows that the text is code, for example Python copied from the middle of a file.
 - Line endings come out as LF.
 - `--watch` checks the clipboard once a second, and text it cleans loses rich formatting (HTML, fonts).
 - The clipboard commands have been run on Windows only. The macOS (`pbcopy`) and Linux (`wl-clipboard`, `xclip`, `xsel`) paths are untested.
 
 ## Similar tools
 
-- [Trimmy](https://github.com/steipete/Trimmy) is a well-kept macOS menu-bar app with a CLI that also ships Linux binaries. It flattens multi-line commands, strips prompts and box drawing and repairs wrapped URLs. **On a Mac, try it first.** pastemend differs in treating Windows and PowerShell as a main target, having a page that shows each change with its reason, and joining lines only with evidence.
+- [Trimmy](https://github.com/steipete/Trimmy) is a well-kept macOS menu-bar app with a CLI that also ships Linux binaries. It flattens multi-line commands, strips prompts and box drawing and repairs wrapped URLs. **On a Mac, try it first.** pastemend differs in treating Windows and PowerShell as a main target, having a page that shows each change with its reason, and asking about a line break it cannot prove.
 - [claude-code-command-fix](https://github.com/freyjay/claude-code-command-fix) and [UnwrapCopy](https://github.com/BoazCohenJ/UnwrapCopy) address copies from Claude Code specifically.
 - Your terminal may already copy cleanly in some modes. If it does, you do not need this.
 

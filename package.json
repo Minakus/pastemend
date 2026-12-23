@@ -1,7 +1,7 @@
 {
   "name": "pastemend",
   "version": "0.1.0",
-  "description": "Repair text copied from a terminal: stray indents, padding, split URLs and commands.",
+  "description": "Clean up text copied from a terminal: margins, padding, frames, prompts. Asks about line breaks it cannot prove.",
   "author": "Minakus",
   "license": "MIT",
   "private": true,
