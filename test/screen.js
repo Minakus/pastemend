@@ -31,11 +31,20 @@ const COMMANDS = [
   'sudo apt-get install --yes --no-install-recommends build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev',
 ];
 
+const ENDS_IN_URL = [
+  'curl -s https://api.example.com/v2/projects/demo',
+  'git clone https://github.com/example-organisation/example-project-name.git',
+  'wget -qO- https://example.com/search?q=research+and+development',
+  'curl -LO https://dl.example.com/tools/builder/releases/download/v2.40.0/builder_2.40.0_linux_amd64.tar.gz',
+];
+
 // Lines that are complete in themselves and may follow any command.
 const NEXT_LINES = [
   'rm -rf /opt/tool', 'DEBUG=1 npm start', '# unpack it', 'ipython3', 'vendor/example', './run.sh --fast', 'systemctl restart example-service',
   '1a2b3c4 (HEAD -> main) Fix', 'TIMEOUT=30', 'npm test', 'https://github.com/example-org/example-repo/pull/12', '-rw-r--r-- 1 root root 12 a.csv',
   'mytool build', 'done', '{"ok": true}', 'users?active=1', '$ make', 'C:\\work>dir', '- first item', '~/bin/deploy production', 'numpy==1.26.4',
+  'issues?state=open', 'R&D=12', '200', '4f9c1e7ab2d84c1f9a37b65e0c2d1f884f9c1e7a', '--rm removes the container when it exits',
+  'demo@bastion.example.com: Permission denied (publickey).', '/blog/2026/02/second-post', '--force', '| output | of a table',
 ];
 
 function cut(command, width, mode) {
@@ -87,5 +96,5 @@ function survey(onWrong = () => {}) {
   return table;
 }
 
-module.exports = { COMMANDS, NEXT_LINES, cut, screen, outcome, survey, tidy };
+module.exports = { COMMANDS, ENDS_IN_URL, NEXT_LINES, cut, screen, outcome, survey, tidy };
 if (require.main === module) console.table(survey((...args) => console.log(args)));

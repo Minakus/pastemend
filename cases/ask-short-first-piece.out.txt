@@ -1,0 +1,5 @@
+The release build is ready, so run this on the server and then check the dashboard with the rest of the team:
+
+wget -q
+"https://files.example.com/export?format=csv&from=2026-01-01&to=202
+6-02-01&columns=name,size,owner&sort=updated" -O export.csv

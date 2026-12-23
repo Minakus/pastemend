@@ -33,14 +33,6 @@
     const boxed = rows.length > 1 && rows[0].t.length >= 40 &&
       rows.every((l) => l.t.length === rows[0].t.length) && rows.some((l) => l.t.endsWith(' '));
     if (long || boxed) doc.padWidth = rows.reduce((w, l) => Math.max(w, l.t.length), 0);
-    // Every line padded to one width: that is the screen. The last may be cut short
-    // by the selection. Text can stop a few columns before the edge.
-    const width = rows.length ? rows[0].t.length : 0;
-    if (width >= 40 && rows.some((l) => l.t.endsWith(' ')) &&
-        rows.every((l, i) => l.t.length === width || (i && i === rows.length - 1 && l.t.length < width))) {
-      doc.screen = width;
-      doc.edge = 4 + rows.reduce((m, l) => Math.min(m, PM.indentOf(l.t)), width);
-    }
     for (const l of PM.live(doc)) {
       const n = l.t.length - PM.trimmedLength(l.t);
       if (n && !(n === 2 && !doc.padWidth && l.t.trim())) PM.cut(doc, l, l.t.length - n, l.t.length, 'padding');
@@ -70,10 +62,13 @@
 
   // Line numbers: consecutive, same separator on every line, and a sign that this
   // is a listing. A bare ID column looks the same and must never be deleted.
-  const sixWide = (rows, sep) => rows.some((l) => l.t.startsWith(' ')) &&
+  const code = (rows) => rows.some((l) => /[{};]$/.test(l.t));
+  const sixWide = (rows, sep) => (/^ *1\D/.test(rows[0].t) || code(rows)) &&
+    rows.some((l) => /^ *\d+\D.*\p{L}/u.test(l.t)) &&
+    rows.slice(1).some((l) => l.t.startsWith(' ')) &&
     rows.slice(1).every((l) => l.t.indexOf(sep) === 6); // the first may start mid-selection
-  const showsCode = (rows) => rows.every((l) => /│( |$)/.test(l.t) && l.t.indexOf('│') === l.t.lastIndexOf('│')) &&
-    rows.some((l) => /│ {2,}\S|│$|[{};]$/.test(l.t));
+  const showsCode = (rows) => code(rows) &&
+    rows.every((l) => /│( |$)/.test(l.t) && l.t.indexOf('│') === l.t.lastIndexOf('│'));
   const GUTTERS = [
     { re: /^ *(\d+)→/, min: 2, check: (rows) => sixWide(rows, '→') }, // file viewers of agents
     { re: /^ *(\d+)\t/, min: 3, check: (rows) => sixWide(rows, '\t') }, // cat -n, nl

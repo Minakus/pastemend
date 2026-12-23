@@ -1,1 +1,1 @@
-The build system now caches every compiled object in a shared folder so that a second run on the same machine only compiles the files that were changed since the previous run, which saves a great deal of time.
+The build system now caches every compiled object in a shared folder so that a second run on the same machine only compiles those translation units that were changed since the previous run, which saves a great deal of time.

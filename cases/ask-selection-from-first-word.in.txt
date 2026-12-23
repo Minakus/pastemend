@@ -1,0 +1,3 @@
+npx create-example-app@latest my-app --template with-typescript--strict --use-n
+    pm --example https://github.com/example-org/templates/tree/main/with-auth?tab=r
+    eadme&plain=1

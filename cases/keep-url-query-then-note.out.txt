@@ -1,0 +1,2 @@
+https://example.com/search?q=research+and+development
+R&D=12

@@ -1,0 +1,1 @@
+$ matches the end of the line

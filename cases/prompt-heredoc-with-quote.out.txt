@@ -1,0 +1,4 @@
+cat > NOTES.md <<EOF
+# Title
+> quoted text
+EOF

@@ -1,0 +1,2 @@
+https://www.example.com/blog/2026/01/first-post
+/blog/2026/02/second-post-about-the-tool-update

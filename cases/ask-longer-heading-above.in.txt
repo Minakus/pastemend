@@ -1,0 +1,5 @@
+Download the latest Windows build with this command and unpack it into the tools folder:
+
+  curl -sSL https://api.example.com/v2/projects/demo/releases/latest/
+  assets?platform=windows&arch=x64&channel=stable&format=zip&signed=tr
+  ue -o release.zip
