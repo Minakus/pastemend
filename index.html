@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Author: Minakus -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- No network at all: what you paste cannot be sent anywhere. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:">
+  <title>pastemend: repair text copied from a terminal</title>
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+  <header>
+    <h1>pastemend</h1>
+    <p>Paste what you copied from a terminal. Get back what you meant to copy.</p>
+    <p class="private">Runs in this page. Nothing is uploaded or stored.</p>
+  </header>
+
+  <main>
+    <nav id="examples" aria-label="Load an example"><span>Try an example:</span></nav>
+
+    <div class="panes">
+      <section class="pane">
+        <div class="bar"><h2 id="in-title">What you copied</h2><button id="clear" type="button">Clear</button></div>
+        <div class="editor">
+          <pre id="marks" aria-hidden="true"></pre>
+          <textarea id="input" aria-labelledby="in-title" spellcheck="false" autocapitalize="off" wrap="off"
+            placeholder="Paste here (Ctrl+V or ⌘V)"></textarea>
+        </div>
+      </section>
+      <section class="pane">
+        <div class="bar"><h2>What you get</h2><button id="copy" type="button" disabled>Copy</button></div>
+        <pre id="output" aria-live="polite" tabindex="0"></pre>
+      </section>
+    </div>
+
+    <section id="report">
+      <p id="summary" role="status"></p>
+      <ul id="reasons"></ul>
+    </section>
+  </main>
+
+  <footer>
+    The same rules run on the command line: <code>node bin/pastemend.js --clipboard</code>.
+    When the evidence for a change is weak, pastemend leaves the text as it is.
+  </footer>
+
+  <script src="src/lines.js"></script>
+  <script src="src/detect.js"></script>
+  <script src="src/strip.js"></script>
+  <script src="src/indent.js"></script>
+  <script src="src/join.js"></script>
+  <script src="src/prompt.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="web/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/* Author: Minakus */
+/* A proofreader's desk: cool paper, ink, and one highlighter per kind of repair. */
+:root {
+  --paper: #e9eef2; --sheet: #ffffff; --ink: #172430; --soft: #52616e; --rule: #c5d0d9;
+  --space: #ffd766; --break: #9cc3ff; --prompt: #d9bcff; --frame: #9be0cc; --hidden: #ffb3c4;
+  --mono: "Cascadia Code", "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1180px; padding: 28px 24px; background: var(--paper); color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+h1 { margin: 0; font: 700 40px/1.1 var(--mono); letter-spacing: -0.03em; }
+header p { margin: 8px 0 0; font-size: 20px; max-width: 60ch; }
+header .private { font-size: 14px; color: var(--soft); margin-top: 2px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 12px; color: var(--soft); }
+button { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 3px solid #1d5fd1; outline-offset: 2px; }
+
+.panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.pane { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px;
+  border-bottom: 1px solid var(--rule); }
+h2 { margin: 0; font-size: 15px; }
+.editor { position: relative; height: 300px; }
+/* The marks sit behind the textarea, so both need identical text metrics. */
+#marks, #input, #output { margin: 0; padding: 14px 16px; font: 13px/2 var(--mono); white-space: pre;
+  tab-size: 4; font-variant-ligatures: none; letter-spacing: 0; }
+#marks, #input { position: absolute; inset: 0; width: 100%; height: 100%; }
+#marks { overflow: hidden; color: transparent; }
+#input { border: 0; resize: none; overflow: auto; background: transparent; color: var(--ink); }
+/* The result aligns with nothing, so long lines may wrap to stay readable. */
+#output { height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+mark { color: inherit; border-radius: 2px; padding: 0; }
+#marks mark { color: transparent; }
+mark.space { background: var(--space); }
+mark.break { background: var(--break); }
+mark.prompt { background: var(--prompt); }
+mark.frame { background: var(--frame); }
+mark.hidden { background: var(--hidden); }
+mark.focus { box-shadow: 0 0 0 2px var(--ink); }
+/* A removed line break has no width: show where it was. */
+#marks mark.join::before { content: "↵"; color: var(--ink); background: var(--break); border-radius: 2px;
+  padding: 0 3px; margin-left: 2px; }
+#output mark.join { border-bottom: 3px solid #1d5fd1; background: var(--break); padding: 0 1px; }
+
+#report { min-height: 120px; }
+#summary { margin: 18px 0 8px; font-weight: 600; }
+#reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#reasons li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+#reasons li::before { content: ""; width: 14px; height: 14px; border-radius: 3px; align-self: center; }
+#reasons li.space::before { background: var(--space); }
+#reasons li.break::before { background: var(--break); }
+#reasons li.prompt::before { background: var(--prompt); }
+#reasons li.frame::before { background: var(--frame); }
+#reasons li.hidden::before { background: var(--hidden); }
+#reasons strong { font-weight: 500; }
+#reasons strong::first-letter { text-transform: uppercase; }
+#reasons span { color: var(--soft); font-size: 14px; }
+footer { margin-top: 20px; font-size: 14px; color: var(--soft); max-width: 75ch; }
+code { font-family: var(--mono); color: var(--ink); }
+
+@media (max-width: 800px) {
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .editor, #output { height: 220px; }
+}
+
+/* Recording steps: 1 = pasted, 2 = damage marked, 3 = repaired, 4-6 = reasons appear. */
+body[data-step] { max-width: 1000px; padding: 16px 20px; }
+body[data-step] header p, body[data-step] nav, body[data-step] footer { display: none; }
+body[data-step] h1 { font-size: 26px; margin-bottom: 10px; }
+body[data-step] .panes { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+body[data-step] .editor { height: 86px; }
+body[data-step] #output { height: 60px; }
+body[data-step="1"] mark, body[data-step="1"] #marks, body[data-step="1"] #output, body[data-step="1"] #report,
+body[data-step="2"] #output, body[data-step="2"] #report, body[data-step="3"] #report { visibility: hidden; }
+body[data-step="4"] #reasons li:nth-child(n+2), body[data-step="5"] #reasons li:nth-child(n+3) { visibility: hidden; }
