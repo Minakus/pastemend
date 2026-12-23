@@ -15,6 +15,7 @@ const HELP = `pastemend: repair text copied from a terminal
 const say = (message) => process.stderr.write(`pastemend: ${message}\n`);
 
 function explain(result) {
+  for (const s of result.suggestions) say(`line ${s.line} and the next: ${REASONS.maybe}`);
   if (result.skipped) return say('left alone: the text is ambiguous');
   if (!result.changes.length) return say('nothing to change');
   const lines = new Map();
@@ -84,8 +85,9 @@ async function main(argv) {
     const clipboard = require('./clipboard.js');
     const result = clean(clipboard.read());
     if (worthWriting(result)) clipboard.write(result.text);
+    const open = result.suggestions.length;
     if (verbose) explain(result);
-    else say(worthWriting(result) ? `clipboard cleaned (${result.changes.length} changes)` : 'clipboard left as it was');
+    else say((worthWriting(result) ? `clipboard cleaned (${result.changes.length} changes)` : 'clipboard left as it was') + (open ? `; ${open} line break${open > 1 ? 's' : ''} to check, see --explain` : ''));
     return 0;
   }
 

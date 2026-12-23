@@ -40,6 +40,11 @@ mark.break { background: var(--break); }
 mark.prompt { background: var(--prompt); }
 mark.frame { background: var(--frame); }
 mark.hidden { background: var(--hidden); }
+/* A question, not a repair: outlined instead of filled. */
+mark.maybe { background: none; }
+#marks mark.maybe::before { content: "?"; background: none; outline: 1px dashed var(--ink); }
+#reasons li.maybe::before { border: 1px dashed var(--ink); }
+#reasons li.maybe button { padding: 2px 10px; }
 mark.focus { box-shadow: 0 0 0 2px var(--ink); }
 /* A removed line break has no width: show where it was. */
 #marks mark.join::before { content: "↵"; color: var(--ink); background: var(--break); border-radius: 2px;

@@ -10,11 +10,14 @@
     prompt: 'prompt',
     border: 'frame', numbers: 'frame', marker: 'frame',
     ansi: 'hidden', crlf: 'hidden',
+    maybe: 'maybe',
   };
 
   const EXAMPLES = {
     'Split curl command':
       '  curl -sSL https://api.example.com/v2/demo/releases/latest/asse\n  ts?platform=windows -o release.zip   \n',
+    'Unclear break':
+      '  docker run --rm -it -v /srv/data:/data example/worker:1.4\n  npm start\n',
     'PowerShell session':
       'PS C:\\Users\\demo> cd .\\project\nPS C:\\Users\\demo\\project> Get-ChildItem -Recurse -Filter *.log |\n>> Remove-Item -WhatIf\n',
     'Agent reply':
@@ -48,6 +51,23 @@
     target.replaceChildren(...parts, text.slice(at) + tail);
   }
 
+  // A break the engine cannot prove. The person decides; joining edits the input.
+  function question(s) {
+    const item = el('li', 'maybe');
+    item.append(el('strong', '', `Lines ${s.line} and ${s.line + 1} may be one line cut in two`));
+    for (const [label, sep] of [['Join with a space', ' '], ['Join without a space', '']]) {
+      const button = el('button', '', label);
+      button.type = 'button';
+      button.onclick = () => {
+        input.value = input.value.slice(0, s.start) + sep + input.value.slice(s.end);
+        update();
+        input.focus();
+      };
+      item.append(button);
+    }
+    return item;
+  }
+
   function report(result) {
     const lines = new Map();
     for (const c of result.changes) lines.set(c.rule, (lines.get(c.rule) || new Set()).add(c.line));
@@ -62,9 +82,10 @@
       item.onmouseenter = item.onfocus = () => focus(true);
       item.onmouseleave = item.onblur = () => focus(false);
       return item;
-    }));
+    }), ...result.suggestions.map(question));
     $('summary').textContent = !input.value ? ''
       : result.skipped ? 'Left alone: this text is ambiguous, so nothing was changed.'
+      : !result.changes.length && result.suggestions.length ? 'Nothing was changed. One question for you:'
       : !result.changes.length ? 'Left alone: nothing here looks like screen damage.'
       : 'What changed, and why';
   }
@@ -72,7 +93,8 @@
   function update() {
     const source = input.value;
     const result = PM.clean(source);
-    paint(marks, source, result.changes, '\n');
+    const notes = result.suggestions.map((s) => ({ ...s, join: true }));
+    paint(marks, source, [...result.changes, ...notes].sort((a, b) => a.start - b.start), '\n');
     const joins = result.changes.filter((c) => c.join).sort((a, b) => a.at - b.at)
       .map((c) => ({ rule: c.rule, start: c.at, end: c.at + c.insert.length, empty: true, join: true }));
     paint(output, result.text, joins);
