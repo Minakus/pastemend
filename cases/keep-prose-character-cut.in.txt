@@ -1,0 +1,3 @@
+The build system now caches every compiled object in a shared
+ folder so that a second run on the same machine only compile
+s the files that were changed since the previous run

@@ -1,0 +1,2 @@
+# wget https://downloads.example.com/releases/2026/tool-installer-x86_64.sh
+# sh tool-installer-x86_64.sh

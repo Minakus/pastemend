@@ -1,8 +1,8 @@
 // Author: Minakus
-// clean(text) -> { text, changes }. The same files run in Node and in the page.
+// clean(text) -> { text, changes, suggestions }. The same files run in Node and in the page.
 (function (PM) {
   if (typeof require === 'function') {
-    for (const part of ['lines', 'detect', 'strip', 'indent', 'join', 'prompt']) require(`./${part}.js`);
+    for (const part of ['lines', 'detect', 'strip', 'indent', 'proof', 'join', 'prompt']) require(`./${part}.js`);
     module.exports = PM;
   }
 
@@ -18,6 +18,7 @@
     command: 'command wrapped by the screen width',
     wrap: 'sentence wrapped by the screen width',
     prompt: 'shell prompt',
+    maybe: 'may be one line cut in two; not joined, you decide',
   };
 
   function assemble(doc) {
@@ -32,11 +33,11 @@
       if (l.sep !== undefined) Object.assign(joins.get(l.n), { at: length, insert: l.sep });
       length += sep.length;
     });
-    return { text: parts.join(''), changes: doc.changes.sort((a, b) => a.start - b.start) };
+    return { text: parts.join(''), changes: doc.changes.sort((a, b) => a.start - b.start), suggestions: doc.suggestions };
   }
 
   function once(src) {
-    const doc = { lines: PM.split(src), changes: [] };
+    const doc = { lines: PM.split(src), changes: [], suggestions: [] };
     PM.crlf(doc);
     PM.ansi(doc);
     const plain = PM.live(doc).map((l) => l.t).join('\n');
@@ -58,7 +59,7 @@
 
   PM.clean = function (input) {
     const src = String(input);
-    const untouched = { text: src, changes: [] };
+    const untouched = { text: src, changes: [], suggestions: [] };
     if (!src.trim() || src.includes('\0')) return untouched;
     const result = once(src);
     if (result.text === src) return result;

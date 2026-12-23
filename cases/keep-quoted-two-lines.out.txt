@@ -1,0 +1,2 @@
+git commit --signoff -m "Fix the parser so that it keeps the last line of a file
+Closes the old report"

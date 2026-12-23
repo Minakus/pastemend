@@ -1,0 +1,2 @@
+docker compose -f docker-compose.production.yml pull # get images first
+&& echo done

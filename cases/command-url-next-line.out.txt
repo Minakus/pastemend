@@ -1,1 +1,0 @@
-git clone --depth 1 --branch release-2026 --single-branch --no-tags https://github.com/example-org/example-repo.git

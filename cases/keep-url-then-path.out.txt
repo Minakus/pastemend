@@ -1,0 +1,2 @@
+git clone https://github.com/example-organisation/example-project-name.git
+vendor/example

@@ -29,6 +29,31 @@
     line.t = line.t.slice(0, x) + line.t.slice(y);
   };
 
+  // Remove many [x, y) ranges of one line in a single pass (ascending, no overlap).
+  PM.cutAll = function (doc, line, ranges, rule) {
+    const text = [], map = [];
+    let at = 0;
+    const keep = (to) => {
+      text.push(line.t.slice(at, to));
+      for (; at < to; at++) map.push(PM.pos(line, at));
+    };
+    for (const [x, y] of ranges) {
+      keep(x);
+      doc.changes.push({ rule, line: line.n, start: PM.pos(line, x), end: PM.pos(line, y - 1) + 1 });
+      at = y;
+    }
+    keep(line.t.length);
+    line.t = text.join('');
+    line.map = map;
+  };
+
+  // Length without trailing spaces. A regex would be quadratic on long runs.
+  PM.trimmedLength = function (t) {
+    let n = t.length;
+    while (n && t[n - 1] === ' ') n--;
+    return n;
+  };
+
   PM.drop = function (doc, line, rule) {
     line.gone = true;
     doc.changes.push({ rule, line: line.n, start: line.start, end: line.end + 1 });

@@ -3,11 +3,25 @@
 // with output mixed in, the prompt is what tells them apart.
 (function (PM) {
   const PROMPTS = [
-    /^PS(?: (?:[A-Za-z]:|[/~\\]|\w+:)[^>]*)?> ?/, // PowerShell
-    /^[A-Za-z]:\\(?:[^<>"|*?]*[^<>"|*?\-= ])?>/, // cmd.exe, not "a -> b"
-    /^(?:\([\w.-]+\) )?[\w.-]+@[\w.-]+:[^$#]*[$#](?: |$)/, // user@host:dir$
-    /^(?:\([\w.-]+\) )?\$ (?!\d)/,
+    /^PS(?: (?:[A-Za-z]:|[/~\\]|\w+:)[^>]*)?>(?: |$)/, // PowerShell
+    /^(?:\([\w.-]+\) )?[\w.-]+@[\w.-]+:[~/][^\s$#:]*[$#](?: |$)/, // user@host:~/dir$, not a git remote
+    /^(?:\([\w.-]+\) )?\$ (?!\d)(?!.*\$$)/, // not "$ 5", not "$ x = y $"
   ];
+  // C:\dir>command looks exactly like program>file. Only a known command word
+  // after ">" tells them apart, and a program or a file name rules it out.
+  const CMD = /^[A-Za-z]:\\(?:[^<>"|*?]*[^<>"|*?\-= ])?>/;
+  const PROGRAM = /\.(exe|com|bat|cmd|ps1|vbs|js|py|msi|jar)(\s|$)/i;
+
+  PM.promptLength = function (t) {
+    for (const re of PROMPTS) {
+      const m = t.match(re);
+      if (m) return m[0].length;
+    }
+    const m = t.match(CMD);
+    if (!m || PROGRAM.test(m[0].slice(0, -1))) return 0;
+    const rest = t.slice(m[0].length);
+    return !rest || PM.isShellWord(rest) ? m[0].length : 0;
+  };
   const CONTINUES = /[\\`|]$|&&$/;
 
   PM.prompt = function (doc) {
@@ -18,7 +32,7 @@
         more = CONTINUES.test(l.t);
         continue;
       }
-      const m = PROMPTS.map((re) => l.t.match(re)).find(Boolean);
+      const n = PM.promptLength(l.t);
       const cont = l.t.match(/^>>?(?: |$)/);
       let body = l.t;
       if (heredoc) {
@@ -26,10 +40,10 @@
         if (l.t.slice(cont ? cont[0].length : 0).trim() === heredoc) heredoc = '';
         continue;
       }
-      if (m) {
+      if (n) {
         found = true;
-        cuts.push([l, m[0].length]);
-        body = l.t.slice(m[0].length);
+        cuts.push([l, n]);
+        body = l.t.slice(n);
       } else if (found && cont && (more || cont[0].startsWith('>>'))) {
         cuts.push([l, cont[0].length]);
         body = l.t.slice(cont[0].length);

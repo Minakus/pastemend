@@ -1,0 +1,2 @@
+git commit --all --message "Restart the example service after the update" --quiet
+systemctl restart example-service                                               

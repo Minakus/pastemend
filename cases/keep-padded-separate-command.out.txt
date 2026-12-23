@@ -1,0 +1,3 @@
+curl -fsSL https://dl.example.com/tool/tool-1.2.tar.gz -o /tmp/tool-1.2.tar.gz
+rm -rf /opt/tool
+mkdir -p /opt/tool

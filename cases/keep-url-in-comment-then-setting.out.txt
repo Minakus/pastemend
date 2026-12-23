@@ -1,0 +1,2 @@
+# Docs: https://docs.example.com/reference/configuration/network/timeouts.html
+TIMEOUT=30

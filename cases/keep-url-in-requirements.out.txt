@@ -1,0 +1,2 @@
+git+https://github.com/example-organisation/example-python-project-name
+numpy==1.26.4

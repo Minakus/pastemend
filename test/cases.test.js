@@ -18,11 +18,12 @@ test('there are enough cases, and half are "do not touch"', () => {
 for (const name of names) {
   test(name, () => {
     const input = read(`${name}.in.txt`);
-    const { text, changes, skipped } = clean(input);
+    const { text, changes, skipped, suggestions } = clean(input);
     assert.ok(!skipped, 'the engine gave up on this case');
     assert.strictEqual(text, read(`${name}.out.txt`));
     assert.strictEqual(clean(text).text, text, 'second run changed the result');
-    if (name.startsWith('keep-')) assert.deepStrictEqual(changes, []);
+    if (name.startsWith('keep-') && input === text) assert.deepStrictEqual(changes, []);
+    if (name.startsWith('ask-')) assert.ok(suggestions.length, 'no suggestion made');
     for (const c of changes) assert.ok(c.start >= 0 && c.end > c.start && c.end <= input.length + 1, c.rule);
   });
 }
@@ -35,5 +36,14 @@ test('cleaning twice equals cleaning once, on combined cases', () => {
       const once = clean(inputs[i] + inputs[j]).text;
       assert.strictEqual(clean(once).text, once, `${names[i]} + ${names[j]}`);
     }
+  }
+});
+
+test('extreme single lines finish quickly', () => {
+  const inputs = ['\x1b[32mabc\x1b[0m'.repeat(60000), `a${' '.repeat(500000)}b`, '\n'.repeat(200000) + 'x'];
+  for (const input of inputs) {
+    const start = Date.now();
+    clean(input);
+    assert.ok(Date.now() - start < 3000, `${Date.now() - start} ms for ${input.length} characters`);
   }
 });

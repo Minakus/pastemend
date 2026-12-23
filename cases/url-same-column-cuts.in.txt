@@ -1,0 +1,3 @@
+https://login.example.com/oauth/authorize?response_type=code&client_id
+=0f3b9a7e-example&redirect_uri=https%3A%2F%2Flocalhost%3A8484%2Fcallba
+ck&scope=read%20write&code_challenge=Zk3vQ9example&state=a81f
