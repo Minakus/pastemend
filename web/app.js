@@ -17,7 +17,7 @@
     'Split curl command':
       '  curl -sSL https://api.example.com/v2/demo/releases/latest/asse\n  ts?platform=windows -o release.zip   \n',
     'Unclear break':
-      '  docker run --rm -it -v /srv/data:/data example/worker:1.4\n  npm start\n',
+      '  docker run --rm -it -v /srv/data:/data example/worker:1.4   \n  --threads 8 --verbose                                       \n',
     'PowerShell session':
       'PS C:\\Users\\demo> cd .\\project\nPS C:\\Users\\demo\\project> Get-ChildItem -Recurse -Filter *.log |\n>> Remove-Item -WhatIf\n',
     'Agent reply':
@@ -93,7 +93,11 @@
   function update() {
     const source = input.value;
     const result = PM.clean(source);
-    const notes = result.suggestions.map((s) => ({ ...s, join: true }));
+    // Mark only the line break itself: the margin after it has its own mark.
+    const notes = result.suggestions.map((s) => {
+      const start = source.indexOf('\n', s.start);
+      return { rule: 'maybe', start, end: start + 1, join: true };
+    });
     paint(marks, source, [...result.changes, ...notes].sort((a, b) => a.start - b.start), '\n');
     const joins = result.changes.filter((c) => c.join).sort((a, b) => a.at - b.at)
       .map((c) => ({ rule: c.rule, start: c.at, end: c.at + c.insert.length, empty: true, join: true }));
@@ -122,9 +126,10 @@
     () => { getSelection().selectAllChildren(output); copy.textContent = 'Press Ctrl+C'; },
   );
 
-  // ?example=0&step=1..3 freezes one moment, used to record the README animation.
+  // ?example=1&step=0..6 freezes one moment, used to record the README animation.
   const query = new URLSearchParams(location.search);
   const example = Object.values(EXAMPLES)[query.get('example')];
   if (query.has('step')) document.body.dataset.step = query.get('step');
   load(query.get('step') === '0' ? '' : example || '');
+  if (query.get('step') === '6') document.querySelector('#reasons button').click();
 })();

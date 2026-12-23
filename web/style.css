@@ -9,7 +9,7 @@
 body { margin: 0 auto; max-width: 1180px; padding: 28px 24px; background: var(--paper); color: var(--ink);
   font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
 h1 { margin: 0; font: 700 40px/1.1 var(--mono); letter-spacing: -0.03em; }
-header p { margin: 8px 0 0; font-size: 20px; max-width: 60ch; }
+header p { margin: 8px 0 0; font-size: 20px; max-width: 70ch; }
 header .private { font-size: 14px; color: var(--soft); margin-top: 2px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 12px; color: var(--soft); }
 button { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule);
@@ -42,7 +42,7 @@ mark.frame { background: var(--frame); }
 mark.hidden { background: var(--hidden); }
 /* A question, not a repair: outlined instead of filled. */
 mark.maybe { background: none; }
-#marks mark.maybe::before { content: "?"; background: none; outline: 1px dashed var(--ink); }
+#marks mark.join.maybe::before { content: "?"; background: none; outline: 1px dashed var(--ink); }
 #reasons li.maybe::before { border: 1px dashed var(--ink); }
 #reasons li.maybe button { padding: 2px 10px; }
 mark.focus { box-shadow: 0 0 0 2px var(--ink); }
@@ -72,13 +72,13 @@ code { font-family: var(--mono); color: var(--ink); }
   .editor, #output { height: 220px; }
 }
 
-/* Recording steps: 1 = pasted, 2 = damage marked, 3 = repaired, 4-6 = reasons appear. */
+/* Recording steps: 1 = pasted, 2 = damage marked, 3 = repaired, 4-6 = reasons appear, then the answer. */
 body[data-step] { max-width: 1000px; padding: 16px 20px; }
 body[data-step] header p, body[data-step] nav, body[data-step] footer { display: none; }
 body[data-step] h1 { font-size: 26px; margin-bottom: 10px; }
 body[data-step] .panes { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 body[data-step] .editor { height: 86px; }
-body[data-step] #output { height: 60px; }
+body[data-step] #output { height: 86px; }
 body[data-step="1"] mark, body[data-step="1"] #marks, body[data-step="1"] #output, body[data-step="1"] #report,
 body[data-step="2"] #output, body[data-step="2"] #report, body[data-step="3"] #report { visibility: hidden; }
-body[data-step="4"] #reasons li:nth-child(n+2), body[data-step="5"] #reasons li:nth-child(n+3) { visibility: hidden; }
+body[data-step="4"] #reasons li:nth-child(n+3) { visibility: hidden; }
