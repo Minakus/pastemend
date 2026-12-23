@@ -1,0 +1,14 @@
+{
+  "name": "pastemend",
+  "version": "0.1.0",
+  "description": "Repair text copied from a terminal: stray indents, padding, split URLs and commands.",
+  "author": "Minakus",
+  "license": "MIT",
+  "private": true,
+  "bin": { "pastemend": "bin/pastemend.js" },
+  "main": "src/engine.js",
+  "files": ["bin", "src", "web", "index.html"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "keywords": ["clipboard", "terminal", "copy-paste", "cli", "powershell"]
+}
