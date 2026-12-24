@@ -13,6 +13,7 @@ const HELP = `pastemend: repair text copied from a terminal
   pastemend --version | --help`;
 
 const say = (message) => process.stderr.write(`pastemend: ${message}\n`);
+const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 
 function explain(result) {
   for (const s of result.suggestions) say(`line ${s.line} and the next: ${REASONS.maybe}`);
@@ -52,7 +53,7 @@ function watch(clipboard, verbose) {
           clipboard.write(result.text);
           last = result.text;
           if (verbose) explain(result);
-          else say(`cleaned (${result.changes.length} changes)`);
+          else say(`cleaned (${count(result.changes.length, 'change')})`);
         }
       }
       failed = '';
@@ -87,7 +88,7 @@ async function main(argv) {
     if (worthWriting(result)) clipboard.write(result.text);
     const open = result.suggestions.length;
     if (verbose) explain(result);
-    else say((worthWriting(result) ? `clipboard cleaned (${result.changes.length} changes)` : 'clipboard left as it was') + (open ? `; ${open} line break${open > 1 ? 's' : ''} to check, see --explain` : ''));
+    else say((worthWriting(result) ? `clipboard cleaned (${count(result.changes.length, 'change')})` : 'clipboard left as it was') + (open ? `; ${count(open, 'line break')} to check, see --explain` : ''));
     return 0;
   }
 

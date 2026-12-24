@@ -10,3 +10,4 @@ Fixed before the first release:
 
 - The page kept showing, and copying, the previous result when a paste had more than about 30,000 changes. It now handles them, and if cleaning ever fails it clears the result and says so.
 - A prompted heredoc of more than about 100,000 lines stopped the command with an error.
+- The page said "One question for you" above any number of questions. It now counts them.

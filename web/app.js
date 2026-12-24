@@ -85,10 +85,11 @@
       item.onmouseleave = item.onblur = () => focus(false);
       return item;
     }));
+    const asked = result.suggestions.length;
     for (const s of result.suggestions) $('reasons').append(question(s));
     $('summary').textContent = !input.value ? ''
       : result.skipped ? 'Left alone: this text is ambiguous, so nothing was changed.'
-      : !result.changes.length && result.suggestions.length ? 'Nothing was changed. One question for you:'
+      : !result.changes.length && asked ? `Nothing was changed. ${asked === 1 ? 'One question' : `${asked} questions`} for you:`
       : !result.changes.length ? 'Left alone: nothing here looks like screen damage.'
       : 'What changed, and why';
   }

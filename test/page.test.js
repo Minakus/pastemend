@@ -63,3 +63,11 @@ test('when cleaning fails, the previous result is gone and the page says so', ()
   assert.strictEqual(ids.reasons.children.length, 0);
   assert.match(ids.summary.textContent, /could not be processed/);
 });
+
+test('the summary counts the questions', () => {
+  for (const [count, words] of [[1, /One question for you:$/], [2, / 2 questions for you:$/], [300, / 300 questions for you:$/]]) {
+    paste(QUESTION.repeat(count));
+    assert.strictEqual(ids.reasons.children.length, count);
+    assert.match(ids.summary.textContent, words);
+  }
+});
