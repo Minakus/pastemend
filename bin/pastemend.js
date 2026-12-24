@@ -27,7 +27,8 @@ function explain(result) {
   }
 }
 
-// Returns null for bytes that are not text, which must pass through untouched.
+// Returns null for anything else than UTF-8 and UTF-16 LE with a BOM: it must pass through
+// untouched. Which code page a byte like 0xFD came from cannot be known.
 function decode(bytes) {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return bytes.toString('utf16le', 2); // PowerShell 5.1 ">" files
   const text = bytes.toString('utf8');
@@ -102,7 +103,7 @@ async function main(argv) {
   }
   const text = decode(bytes);
   if (text === null) {
-    say('input is not text, passed through unchanged');
+    say('passed through unchanged: the input is neither UTF-8 nor UTF-16 LE with a BOM (binary data, or text in an older code page)');
     process.stdout.write(bytes);
     return 0;
   }

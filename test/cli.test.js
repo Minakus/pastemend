@@ -29,11 +29,18 @@ test('empty input gives empty output', () => {
   assert.strictEqual(r.stdout.length, 0);
 });
 
-test('binary and non-UTF-8 input pass through byte for byte', () => {
-  for (const bytes of [Buffer.from([0, 1, 2, 32, 32, 10]), Buffer.from([32, 32, 0xfd, 0xf0, 10])]) {
+test('binary input and other encodings pass through byte for byte, and the message says why', () => {
+  for (const bytes of [
+    Buffer.from([0, 1, 2, 32, 32, 10]),
+    Buffer.from('  \xe7al\xfd\xfema   \r\n', 'latin1'), // Turkish letters in code page 1254
+    Buffer.from('  \x87al\x8d\x9fma   \r\n', 'latin1'), // the same word from a cmd pipe, code page 857
+    Buffer.from('\uFEFF  npm ci   \r\n', 'utf16le').swap16(), // UTF-16 BE
+    Buffer.from('  npm ci   \r\n', 'utf16le'), // no BOM
+  ]) {
     const r = run([], bytes);
     assert.ok(r.stdout.equals(bytes));
-    assert.match(r.stderr.toString(), /not text/);
+    assert.strictEqual(r.status, 0);
+    assert.match(r.stderr.toString(), /unchanged: .*UTF-8.*UTF-16 LE.*code page/);
   }
 });
 

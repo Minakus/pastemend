@@ -61,6 +61,8 @@ Windows PowerShell 5.1 damages non-ASCII characters in **pipes** to any program.
 $OutputEncoding = [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 ```
 
+Pipes and files must be UTF-8, or UTF-16 LE with a BOM. A `cmd` pipe under an older code page (437, 857, 1254 and so on) and a file saved as "ANSI" are neither as soon as they contain a letter like `é` or `ş`. pastemend cannot know which code page it was, so it passes the text through unchanged and says so. Use `--clipboard`, run `chcp 65001` before the pipe (this switches `cmd` itself; a program may still choose its own encoding), or save the file as UTF-8.
+
 ## Broken commands: it asks more than it repairs
 
 A long command followed by a separate one looks the same as one command cut in two. So does a cut inside a word and a cut at a space. Guessing there can turn `git clone URL` and `DEBUG=1 npm start` into one wrong command, so pastemend does not guess. It leaves both lines and says that they may belong together. The page has a button for each way to join them; the command line lists them with `--explain`.
