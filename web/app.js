@@ -36,8 +36,9 @@
   };
 
   // Write `text` into `target`, wrapping each [start, end) span in a <mark>.
+  // A fragment, not a spread: 60,000 arguments overflow the stack.
   function paint(target, text, spans, tail = '') {
-    const parts = [];
+    const parts = document.createDocumentFragment();
     let at = 0;
     for (const s of spans) {
       const start = Math.max(s.start, at);
@@ -45,10 +46,11 @@
       if (end < start || (end === start && !s.empty)) continue;
       const mark = el('mark', `${GROUP[s.rule]} ${s.join ? 'join' : ''}`, text.slice(start, end));
       mark.dataset.rule = s.rule;
-      parts.push(text.slice(at, start), mark);
+      parts.append(text.slice(at, start), mark);
       at = end;
     }
-    target.replaceChildren(...parts, text.slice(at) + tail);
+    parts.append(text.slice(at) + tail);
+    target.replaceChildren(parts);
   }
 
   // A break the engine cannot prove. The person decides; joining edits the input.
@@ -82,7 +84,8 @@
       item.onmouseenter = item.onfocus = () => focus(true);
       item.onmouseleave = item.onblur = () => focus(false);
       return item;
-    }), ...result.suggestions.map(question));
+    }));
+    for (const s of result.suggestions) $('reasons').append(question(s));
     $('summary').textContent = !input.value ? ''
       : result.skipped ? 'Left alone: this text is ambiguous, so nothing was changed.'
       : !result.changes.length && result.suggestions.length ? 'Nothing was changed. One question for you:'
@@ -92,6 +95,12 @@
 
   function update() {
     const source = input.value;
+    // If anything below fails, no earlier result may stay behind the Copy button.
+    paint(output, '', []);
+    output.dataset.text = '';
+    copy.disabled = true;
+    $('reasons').replaceChildren();
+    $('summary').textContent = 'This text could not be processed.';
     const result = PM.clean(source);
     // Mark only the line break itself: the margin after it has its own mark.
     const notes = result.suggestions.map((s) => {

@@ -47,3 +47,9 @@ test('extreme single lines finish quickly', () => {
     assert.ok(Date.now() - start < 3000, `${Date.now() - start} ms for ${input.length} characters`);
   }
 });
+
+test('a very long heredoc under a prompt is cleaned', () => {
+  const body = 'line of text\n'.repeat(300000);
+  const { text } = clean(`$ cat > notes.txt <<EOF\n${body.replace(/^(?=.)/gm, '> ')}> EOF\n`);
+  assert.ok(text === `cat > notes.txt <<EOF\n${body}EOF\n`);
+});

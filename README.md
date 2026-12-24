@@ -92,6 +92,7 @@ A cleaner that changes the meaning of your text is worse than none. So:
 - A `cmd` prompt goes away only before a command pastemend knows, because `C:\dir>name` can also be a program writing to a file.
 - Line numbers stay when nothing shows that the text is code, for example Python copied from the middle of a file.
 - Line endings come out as LF.
+- The page draws every highlight, so a paste with 100,000 changed lines takes a few seconds. The command has no such work to do.
 - `--watch` checks the clipboard once a second, and text it cleans loses rich formatting (HTML, fonts).
 - The clipboard commands have been run on Windows only. The macOS (`pbcopy`) and Linux (`wl-clipboard`, `xclip`, `xsel`) paths are untested.
 

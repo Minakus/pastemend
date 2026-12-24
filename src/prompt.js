@@ -41,7 +41,8 @@
         // "> " is the shell's only if every line has it, up to the closing word.
         quoted.push([l, cont ? cont[0].length : 0]);
         if (l.t.slice(cont ? cont[0].length : 0).trim() !== heredoc) continue;
-        if (quoted.every(([, n]) => n)) cuts.push(...quoted);
+        // One by one: a spread of a very long heredoc overflows the stack.
+        if (quoted.every(([, n]) => n)) for (const q of quoted) cuts.push(q);
         heredoc = '';
         quoted = [];
         continue;
