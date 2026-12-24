@@ -1,0 +1,3 @@
+git fetch origin
+# then replay your work on top
+git rebase origin/main

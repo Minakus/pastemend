@@ -1,0 +1,3 @@
+npm test
+  - runs the unit tests
+  - then checks the style

@@ -1,0 +1,3 @@
+Usage: tool [options] <file>   
+  -a, --all      show everything   
+  -q, --quiet    say nothing       

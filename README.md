@@ -41,7 +41,7 @@ curl -sSL https://api.example.com/v2/demo/releases/latest/assets?platform=window
 
 | Damage | Repaired only when |
 |---|---|
-| Left margin | every line shares it, or a command selection starts at the first word |
+| Left margin | every line shares it, or the selection starts at the first word and the 2-space margin below it is in front of commands pastemend knows |
 | Trailing padding | always, except Markdown's two-space line break |
 | Frame `│ … │` | every line has it, and it is not a table or a tree |
 | Line numbers (`12→`, `12 │`, `cat -n`) | they are consecutive on every line and it is a code listing or starts at 1 like `cat -n`; an ID column stays |
@@ -81,14 +81,15 @@ A cleaner that changes the meaning of your text is worse than none. So:
 - A diff only loses colour codes and CR.
 - Lines are never joined when the text contains a heredoc, a here-string, a code fence or a YAML block scalar.
 - If running the rules a second time would change the result again, the text is returned untouched.
-- [`cases/`](cases/) holds 160 input and expected-output pairs; 108 of them say "leave this alone" and 15 say "ask".
+- [`cases/`](cases/) holds 169 input and expected-output pairs; 115 of them say "leave this alone" and 15 say "ask".
 
 ## Limits
 
 - The clean text is a guess about what the screen did. Read it before you run it.
 - Most wrapped commands are pointed out, not repaired (see the table above).
 - Wrapped prose stays as it is when it has fewer than three lines or when its lines are nearly equal in length.
-- A margin you meant to keep (a fragment cut out of an indented YAML or Python file) can be removed. Relative indentation is kept.
+- A margin you meant to keep (a fragment cut out of an indented YAML or Python file) can be removed. Relative indentation is kept, with one exception: below a first line without a margin (a command, or a sentence and a blank line), a 2-space margin in front of known commands is taken for the screen's. A help text that lists whole commands that way loses it.
+- Any other text selected from the first word on keeps its margin from the second line down, because a usage text looks the same.
 - A `cmd` prompt goes away only before a command pastemend knows, because `C:\dir>name` can also be a program writing to a file.
 - Line numbers stay when nothing shows that the text is code, for example Python copied from the middle of a file.
 - Line endings come out as LF.

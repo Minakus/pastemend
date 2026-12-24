@@ -1,0 +1,3 @@
+git commit [options]
+  -a, --all      commit every changed file
+  -q, --quiet    say nothing

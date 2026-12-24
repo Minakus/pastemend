@@ -1,5 +1,6 @@
 // Author: Minakus
-// The stray left margin. Relative indentation is never changed.
+// The stray left margin. Relative indentation is kept, except below a first line
+// without a margin: there, only a block of commands shows that the margin is the screen's.
 (function (PM) {
   // Deeply indented code is probably a nested fragment: its margin is real.
   const NESTED = /^ *(def |class |return\b|self\.|(if|for|while|with|elif)\b.*:$|else:$|(- )?[a-z_][\w.-]*:( |$))/;
@@ -27,8 +28,10 @@
     const blankAfter = !(doc.lines[first.n] || { t: 'x' }).t.trim();
     const intro = blankAfter && PM.isProse(first.t);
     if (!intro && OPENS_BLOCK.test(first.t)) return;
-    const commands = PM.isCommand(first.t) &&
-      rest.every((l) => PM.indentOf(l.t) > k || PM.isCommand(l.t) || /^ *[-#|&]/.test(l.t));
-    if (intro || doc.padWidth || commands) shift(doc, rest, 2);
+    // Usage texts, listings and notes have the same shape and their margin is real.
+    const command = (l) => PM.isCommand(l.t);
+    const commands = command(first) && rest.some(command) &&
+      rest.every((l) => PM.indentOf(l.t) > k || command(l) || /^ *#/.test(l.t));
+    if (commands || (intro && command(rest[0]))) shift(doc, rest, 2);
   };
 })(globalThis.PM || (globalThis.PM = {}));

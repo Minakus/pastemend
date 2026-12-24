@@ -1,0 +1,5 @@
+tidy: sort the lines of a text file and print them
+
+  some-command | tidy     sort standard input
+  tidy FILE               sort a file
+  tidy --reverse          last line first

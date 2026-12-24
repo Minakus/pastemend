@@ -1,0 +1,4 @@
+The build wrote these files to the output folder today:
+
+  app.js
+  app.css
